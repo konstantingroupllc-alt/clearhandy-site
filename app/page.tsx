@@ -1,5 +1,6 @@
 "use client"
 
+import Reviews from "./Reviews"
 import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -74,6 +75,7 @@ export default function HomePage() {
             <nav className="flex items-center gap-7">
               <a href="#services" className="text-[13px] text-muted-foreground hover:text-foreground transition-colors">Services</a>
               <a href="#about" className="text-[13px] text-muted-foreground hover:text-foreground transition-colors">About</a>
+              <a href="#reviews" className="text-[13px] text-muted-foreground hover:text-foreground transition-colors">Reviews</a>
               <a href="#contact" className="text-[13px] text-muted-foreground hover:text-foreground transition-colors">Contact</a>
               <a href="tel:+17272223122" className="flex items-center gap-2 text-[13px] text-foreground font-semibold hover:text-primary transition-colors">
                 <Phone className="h-3.5 w-3.5" /> (727) 222-3122
@@ -101,6 +103,7 @@ export default function HomePage() {
           <div className="bg-white border-t border-border px-4 py-3 flex flex-col gap-3">
             <a href="#services" onClick={() => setMobileMenuOpen(false)} className="text-gray-700 font-medium py-1">Services</a>
             <a href="#about" onClick={() => setMobileMenuOpen(false)} className="text-gray-700 font-medium py-1">About</a>
+            <a href="#reviews" onClick={() => setMobileMenuOpen(false)} className="text-gray-700 font-medium py-1">Reviews</a>
             <a href="#contact" onClick={() => setMobileMenuOpen(false)} className="text-gray-700 font-medium py-1">Contact</a>
             <a href="tel:+17272223122" className="text-gray-700 font-medium py-1">(727) 222-3122</a>
           </div>
@@ -407,6 +410,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <Reviews />
 
       {/* == CONTACT == */}
       <section id="contact" className="py-10 md:py-10 bg-card">
