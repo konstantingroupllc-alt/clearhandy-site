@@ -12,6 +12,15 @@ import {
   Phone, Mail, MapPin, Menu,
 } from "lucide-react"
 
+function Brand() {
+  return (
+    <a href="#" aria-label="ClearHandy home" className="inline-flex shrink-0 items-center gap-2">
+      <img src="/clearhandy-mark.svg" width="42" height="42" alt="" className="size-9 lg:size-[42px]" />
+      <span className="hidden min-[375px]:inline text-[18px] lg:text-[25px] font-extrabold tracking-[-0.055em] text-[#071f44]">ClearHandy</span>
+    </a>
+  )
+}
+
 const services = [
   { icon: Wrench, title: "General Repairs & Maintenance", description: "Keeping your home in top shape with reliable, professional repairs.", image: "/service-repairs.png" },
   { icon: Package, title: "Furniture & Equipment Assembly", description: "Quick and accurate assembly of any furniture or equipment.", image: "/service-assembly.png" },
@@ -71,7 +80,7 @@ export default function HomePage() {
       <header className="hidden lg:block sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-border">
         <div className="max-w-[1400px] mx-auto px-[60px]">
           <div className="flex items-center justify-between h-[58px]">
-            <a href="#"><img src="/logo.png" alt="ClearHandy" className="h-11 w-auto" /></a>
+            <Brand />
             <nav className="flex items-center gap-7">
               <a href="#services" className="text-[13px] text-muted-foreground hover:text-foreground transition-colors">Services</a>
               <a href="#about" className="text-[13px] text-muted-foreground hover:text-foreground transition-colors">About</a>
@@ -90,7 +99,7 @@ export default function HomePage() {
       <header className="lg:hidden sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-border">
         <div className="px-4">
           <div className="flex items-center justify-between h-16">
-            <a href="#"><img src="/logo.png" alt="ClearHandy" className="h-10 w-auto" /></a>
+            <Brand />
             <div className="flex items-center gap-2">
               <a href="#contact" className="bg-primary text-white text-sm font-semibold px-4 py-2 rounded-lg">Get a Free Estimate</a>
               <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="p-2 text-gray-700" aria-label="Menu">
@@ -229,7 +238,7 @@ export default function HomePage() {
   </div>
 
   <img
-    src="/ClearHandy.png"
+    src="/konstantin-clearhandy.webp"
     alt="Professional handyman"
     className="absolute bottom-0 right-0 z-[20] w-auto h-[calc(100vh-58px)] object-contain object-bottom translate-y-[20px]"
   />
@@ -347,7 +356,7 @@ export default function HomePage() {
 </div>
             <div className="absolute right-[-35px] bottom-0 w-[65%] flex items-end justify-end">
   <img
-    src="/ClearHandy.png"
+    src="/konstantin-clearhandy.webp"
     alt="Professional handyman"
     className="w-[80vw] max-w-[360px] object-contain object-bottom translate-y-[8px]" />
             </div>

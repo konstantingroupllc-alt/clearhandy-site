@@ -11,21 +11,8 @@ export const metadata: Metadata = {
   description: 'Professional handyman services in Clearwater, FL serving the entire Tampa Bay Area. General repairs, furniture assembly, TV mounting, lighting, plumbing, painting and more.',
   generator: 'v0.app',
   icons: {
-    icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
-    ],
-    apple: '/apple-icon.png',
+    icon: { url: '/clearhandy-mark.svg', type: 'image/svg+xml' },
+    apple: '/clearhandy-apple.png',
   },
 }
 
