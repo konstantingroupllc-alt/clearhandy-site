@@ -67,10 +67,29 @@ export default function HomePage() {
 
   const [formData, setFormData] = useState({ name: "", phone: "", email: "", projectDescription: "" })
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [draftReady, setDraftReady] = useState(false)
+  const request = [
+    "Hi Konstantin, could I get an estimate?",
+    formData.projectDescription.trim(),
+    formData.name.trim(),
+    formData.phone.trim(),
+    formData.email.trim(),
+  ].filter(Boolean).join("\n")
+
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    alert("Thank you! We will contact you soon for your free estimate.")
-    setFormData({ name: "", phone: "", email: "", projectDescription: "" })
+    const description = e.currentTarget.querySelector("textarea")
+    if (description) {
+      description.setCustomValidity(formData.projectDescription.trim() ? "" : "Please describe your project.")
+      if (!description.reportValidity()) return
+    }
+    const sms = (e.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "sms"
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+    const target = sms
+      ? "sms:+17272223122" + (ios ? "&" : "?") + "body="
+      : "mailto:Konstantgroupllc@gmail.com?subject=ClearHandy%20estimate%20request&body="
+    setDraftReady(true)
+    window.location.href = target + encodeURIComponent(request)
   }
 
   return (
@@ -468,21 +487,29 @@ export default function HomePage() {
               <form onSubmit={handleSubmit} className="space-y-4">
                 <Field>
                   <FieldLabel htmlFor="name">Name</FieldLabel>
-                  <Input id="name" placeholder="Your name" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} required />
+                  <Input id="name" autoComplete="name" maxLength={80} pattern=".*\S.*" placeholder="Your name" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} required />
                 </Field>
                 <Field>
                   <FieldLabel htmlFor="phone">Phone</FieldLabel>
-                  <Input id="phone" type="tel" placeholder="(555) 123-4567" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} required />
+                  <Input id="phone" type="tel" autoComplete="tel" maxLength={35} pattern=".*[0-9].*" placeholder="(555) 123-4567" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} required />
                 </Field>
                 <Field>
-                  <FieldLabel htmlFor="email">Email</FieldLabel>
-                  <Input id="email" type="email" placeholder="you@example.com" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} required />
+                  <FieldLabel htmlFor="email">Email (optional)</FieldLabel>
+                  <Input id="email" type="email" autoComplete="email" maxLength={150} placeholder="you@example.com" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} />
                 </Field>
                 <Field>
                   <FieldLabel htmlFor="projectDescription">Project Description</FieldLabel>
-                  <Textarea id="projectDescription" placeholder="Tell us about your project..." rows={4} value={formData.projectDescription} onChange={(e) => setFormData({ ...formData, projectDescription: e.target.value })} required />
+                  <Textarea id="projectDescription" onInput={e => e.currentTarget.setCustomValidity("")} maxLength={600} placeholder="What needs fixing? Include your city or ZIP code." rows={4} value={formData.projectDescription} onChange={(e) => setFormData({ ...formData, projectDescription: e.target.value })} required />
                 </Field>
-                <Button type="submit" size="default" className="w-full">Get a Free Estimate</Button>
+                <p className="text-sm text-muted-foreground">Open a draft below, add photos if needed, then press Send in your email or messaging app.</p>
+                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                  <Button type="submit" value="email" className="w-full">Open email draft</Button>
+                  <Button type="submit" value="sms" variant="outline" className="w-full">Open SMS draft</Button>
+                </div>
+                {draftReady && <div role="status" className="text-sm break-words">
+                  If your app didn’t open, copy the message below and text (727) 222-3122 or email Konstantgroupllc@gmail.com.
+                  <Textarea aria-label="Your message" className="mt-2" readOnly value={request} onFocus={e => e.target.select()} />
+                </div>}
               </form>
             </Card>
           </div>
