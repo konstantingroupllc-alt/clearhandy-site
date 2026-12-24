@@ -65,31 +65,29 @@ export default function HomePage() {
     return () => window.removeEventListener("scroll", handleScroll)
   }, [])
 
-  const [formData, setFormData] = useState({ name: "", phone: "", email: "", projectDescription: "" })
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error" | "limited">("idle")
 
-  const [draftReady, setDraftReady] = useState(false)
-  const request = [
-    "Hi Konstantin, could I get an estimate?",
-    formData.projectDescription.trim(),
-    formData.name.trim(),
-    formData.phone.trim(),
-    formData.email.trim(),
-  ].filter(Boolean).join("\n")
-
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const description = e.currentTarget.querySelector("textarea")
-    if (description) {
-      description.setCustomValidity(formData.projectDescription.trim() ? "" : "Please describe your project.")
-      if (!description.reportValidity()) return
-    }
-    const sms = (e.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "sms"
-    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
-    const target = sms
-      ? "sms:+17272223122" + (ios ? "&" : "?") + "body="
-      : "mailto:Konstantingroupllc@gmail.com?subject=ClearHandy%20estimate%20request&body="
-    setDraftReady(true)
-    window.location.href = target + encodeURIComponent(request)
+    if (status === "sending" || status === "sent") return
+    const form = e.currentTarget
+    const data = Object.fromEntries(new FormData(form))
+    const phone = form.elements.namedItem("phone") as HTMLInputElement
+    const project = form.elements.namedItem("projectDescription") as HTMLTextAreaElement
+    phone.setCustomValidity(/^1?\d{10}$/.test(phone.value.replace(/\D/g, "")) && /^[+()0-9 .-]+$/.test(phone.value.trim()) ? "" : "Enter a 10-digit US phone number.")
+    project.setCustomValidity(project.value.trim() ? "" : "Please describe your project.")
+    if (!form.reportValidity()) return
+    setStatus("sending")
+    try {
+      const res = await fetch("/api/estimate", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data),
+        signal: AbortSignal.timeout(20000),
+      })
+      if (res.status === 429) return setStatus("limited")
+      if (!res.ok || (await res.json()).ok !== true) throw new Error()
+      form.reset()
+      setStatus("sent")
+    } catch { setStatus("error") }
   }
 
   return (
@@ -484,33 +482,38 @@ export default function HomePage() {
             </div>
             <Card className="p-5 md:p-6">
               <h3 className="text-lg font-semibold text-foreground mb-5">Get a Free Estimate</h3>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <Field>
-                  <FieldLabel htmlFor="name">Name</FieldLabel>
-                  <Input id="name" autoComplete="name" maxLength={80} pattern=".*\S.*" placeholder="Your name" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} required />
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="phone">Phone</FieldLabel>
-                  <Input id="phone" type="tel" autoComplete="tel" maxLength={35} pattern=".*[0-9].*" placeholder="(555) 123-4567" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} required />
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="email">Email (optional)</FieldLabel>
-                  <Input id="email" type="email" autoComplete="email" maxLength={150} placeholder="you@example.com" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} />
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="projectDescription">Project Description</FieldLabel>
-                  <Textarea id="projectDescription" onInput={e => e.currentTarget.setCustomValidity("")} maxLength={600} placeholder="What needs fixing? Include your city or ZIP code." rows={4} value={formData.projectDescription} onChange={(e) => setFormData({ ...formData, projectDescription: e.target.value })} required />
-                </Field>
-                <p className="text-sm text-muted-foreground">Open a draft below, add photos if needed, then press Send in your email or messaging app.</p>
-                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-                  <Button type="submit" value="email" className="w-full">Open email draft</Button>
-                  <Button type="submit" value="sms" variant="outline" className="w-full">Open SMS draft</Button>
-                </div>
-                {draftReady && <div role="status" className="text-sm break-words">
-                  If your app didn’t open, copy the message below and text (727) 222-3122 or email Konstantingroupllc@gmail.com.
-                  <Textarea aria-label="Your message" className="mt-2" readOnly value={request} onFocus={e => e.target.select()} />
-                </div>}
-              </form>
+              {status === "sent" ? (
+                <p role="status" className="rounded-lg bg-primary/10 p-4 font-medium">Thank you! Your request was submitted. We’ll contact you about your project.</p>
+              ) : (
+                <form method="post" onSubmit={handleSubmit} aria-busy={status === "sending"}>
+                  <fieldset disabled={status === "sending"} className="min-w-0 space-y-4">
+                    <Field>
+                      <FieldLabel htmlFor="phone">Phone number</FieldLabel>
+                      <Input id="phone" name="phone" type="tel" autoComplete="tel" maxLength={35} placeholder="(727) 555-0123" required onInput={e => e.currentTarget.setCustomValidity("")} />
+                    </Field>
+                    <Field>
+                      <FieldLabel htmlFor="projectDescription">What do you need help with?</FieldLabel>
+                      <Textarea id="projectDescription" name="projectDescription" maxLength={1500} rows={4} placeholder="Describe your project and include your city or ZIP code." required onInput={e => e.currentTarget.setCustomValidity("")} />
+                    </Field>
+                    <Field>
+                      <FieldLabel htmlFor="name">Name (optional)</FieldLabel>
+                      <Input id="name" name="name" autoComplete="name" maxLength={80} />
+                    </Field>
+                    <Field>
+                      <FieldLabel htmlFor="email">Email (optional)</FieldLabel>
+                      <Input id="email" name="email" type="email" autoComplete="email" maxLength={150} />
+                    </Field>
+                    <input name="website" tabIndex={-1} autoComplete="off" hidden aria-hidden="true" />
+                    <Button type="submit" className="w-full">{status === "sending" ? "Sending…" : "Send"}</Button>
+                  </fieldset>
+                  {(status === "error" || status === "limited") && (
+                    <p role="alert" className="mt-3 text-sm">
+                      {status === "limited" ? "Too many attempts. Please wait 10 minutes." : "We couldn’t confirm your request. Please try again."}
+                      {" "}Or call <a className="underline" href="tel:+17272223122">(727) 222-3122</a>.
+                    </p>
+                  )}
+                </form>
+              )}
             </Card>
           </div>
         </div>
