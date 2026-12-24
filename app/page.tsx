@@ -87,7 +87,7 @@ export default function HomePage() {
     const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
     const target = sms
       ? "sms:+17272223122" + (ios ? "&" : "?") + "body="
-      : "mailto:Konstantgroupllc@gmail.com?subject=ClearHandy%20estimate%20request&body="
+      : "mailto:Konstantingroupllc@gmail.com?subject=ClearHandy%20estimate%20request&body="
     setDraftReady(true)
     window.location.href = target + encodeURIComponent(request)
   }
@@ -507,7 +507,7 @@ export default function HomePage() {
                   <Button type="submit" value="sms" variant="outline" className="w-full">Open SMS draft</Button>
                 </div>
                 {draftReady && <div role="status" className="text-sm break-words">
-                  If your app didn’t open, copy the message below and text (727) 222-3122 or email Konstantgroupllc@gmail.com.
+                  If your app didn’t open, copy the message below and text (727) 222-3122 or email Konstantingroupllc@gmail.com.
                   <Textarea aria-label="Your message" className="mt-2" readOnly value={request} onFocus={e => e.target.select()} />
                 </div>}
               </form>
