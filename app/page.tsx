@@ -79,6 +79,7 @@ export default function HomePage() {
     phone.setCustomValidity(/^1?\d{10}$/.test(phone.value.replace(/\D/g, "")) && /^[+()0-9 .-]+$/.test(phone.value.trim()) ? "" : "Enter a 10-digit US phone number.")
     project.setCustomValidity(project.value.trim() ? "" : "Please describe your project.")
     if (!form.reportValidity()) return
+    setReference("")
     setStatus("sending")
     try {
       const res = await fetch("/api/estimate", {
@@ -86,7 +87,7 @@ export default function HomePage() {
         signal: AbortSignal.timeout(20000),
       })
       if (res.status === 429) return setStatus("limited")
-      const result = await res.json()
+      const result = await res.json().catch(() => ({ ok: false, reason: "HTTP " + res.status }))
       if (result.reason === "activation") return setStatus("activation")
       if (!res.ok || result.ok !== true) {
         setReference(result.reason || String(res.status))
@@ -94,7 +95,10 @@ export default function HomePage() {
       }
       form.reset()
       setStatus("sent")
-    } catch { setStatus("error") }
+    } catch (error) {
+      setReference(error instanceof Error && error.name === "TimeoutError" ? "timeout" : "network")
+      setStatus("error")
+    }
   }
 
   return (
@@ -517,7 +521,7 @@ export default function HomePage() {
                     <p role="alert" className="mt-3 text-sm">
                       {status === "activation" ? "Email activation is pending. Please call or text us for an estimate." : status === "limited" ? "Too many attempts. Please wait 10 minutes." : "We couldn’t confirm your request. Please try again."}
                       {status === "error" && reference && <small> (Ref. {reference})</small>}
-                      {" "}<a className="underline" href="tel:+17272223122">(727) 222-3122</a>.
+                      {" "}<a className="underline" href="tel:+17272223122">Call (727) 222-3122</a> or <a className="underline" href="sms:+17272223122">text us</a>.
                     </p>
                   )}
                 </form>
