@@ -34,7 +34,7 @@ const services = [
 
 const mobileTrustItems = [
   {
-    title: "3+ years of construction experience",
+    title: "8 years of construction experience",
     desc: "Skilled in a wide range of repairs and installations.",
     icon: <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}><path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" /></svg>,
   },
@@ -148,7 +148,7 @@ export default function HomePage() {
                     <p className="mt-2 text-xl font-semibold text-gray-700">Competent. Reliable. Fair.</p>
 
                     <div className="mt-3 flex flex-col gap-1.5">
-                      {["3+ years of construction experience","Clean work, respect for your home","All steps agreed on paper before we start","Transparent pricing — no surprises"].map((item) => (
+                      {["8 years of construction experience","Clean work, respect for your home","All steps agreed on paper before we start","Transparent pricing — no surprises"].map((item) => (
                         <div key={item} className="flex items-center gap-2">
                           <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
                             <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
