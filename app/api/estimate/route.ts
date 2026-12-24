@@ -43,7 +43,10 @@ export async function POST(req: Request) {
     const reply = await res.json().catch(() => null)
     if (!res.ok || (reply?.success !== true && reply?.success !== "true")) {
       console.error("Estimate email not confirmed", res.status)
-      return fail(502)
+      if (/activat|confirm your email|verify your email/i.test(String(reply?.message))) {
+        return Response.json({ ok: false, reason: "activation" }, { status: 503 })
+      }
+      return Response.json({ ok: false, reason: "provider-" + res.status }, { status: 502 })
     }
     return Response.json({ ok: true })
   } catch {

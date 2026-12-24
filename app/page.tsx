@@ -65,7 +65,9 @@ export default function HomePage() {
     return () => window.removeEventListener("scroll", handleScroll)
   }, [])
 
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error" | "limited">("idle")
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error" | "limited" | "activation">("idle")
+
+  const [reference, setReference] = useState("")
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -84,7 +86,12 @@ export default function HomePage() {
         signal: AbortSignal.timeout(20000),
       })
       if (res.status === 429) return setStatus("limited")
-      if (!res.ok || (await res.json()).ok !== true) throw new Error()
+      const result = await res.json()
+      if (result.reason === "activation") return setStatus("activation")
+      if (!res.ok || result.ok !== true) {
+        setReference(result.reason || String(res.status))
+        return setStatus("error")
+      }
       form.reset()
       setStatus("sent")
     } catch { setStatus("error") }
@@ -506,10 +513,11 @@ export default function HomePage() {
                     <input name="website" tabIndex={-1} autoComplete="off" hidden aria-hidden="true" />
                     <Button type="submit" className="w-full">{status === "sending" ? "Sending…" : "Send"}</Button>
                   </fieldset>
-                  {(status === "error" || status === "limited") && (
+                  {(status === "error" || status === "limited" || status === "activation") && (
                     <p role="alert" className="mt-3 text-sm">
-                      {status === "limited" ? "Too many attempts. Please wait 10 minutes." : "We couldn’t confirm your request. Please try again."}
-                      {" "}Or call <a className="underline" href="tel:+17272223122">(727) 222-3122</a>.
+                      {status === "activation" ? "Email activation is pending. Please call or text us for an estimate." : status === "limited" ? "Too many attempts. Please wait 10 minutes." : "We couldn’t confirm your request. Please try again."}
+                      {status === "error" && reference && <small> (Ref. {reference})</small>}
+                      {" "}<a className="underline" href="tel:+17272223122">(727) 222-3122</a>.
                     </p>
                   )}
                 </form>
